@@ -16,18 +16,26 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Intel oneAPI DPC++/C++ compiler (provides icpx)
+# Intel oneAPI DPC++/C++ compiler and Intel MKL
 RUN wget -qO - https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB \
         | gpg --dearmor -o /usr/share/keyrings/oneapi-archive-keyring.gpg && \
     echo "deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https://apt.repos.intel.com/oneapi all main" \
         > /etc/apt/sources.list.d/oneAPI.list && \
     apt-get update && \
-    apt-get install -y intel-oneapi-compiler-dpcpp-cpp && \
-    rm -rf /var/lib/apt/lists/*
+    apt-get install -y \
+        intel-oneapi-compiler-dpcpp-cpp \
+        intel-oneapi-mkl-devel \
+    && rm -rf /var/lib/apt/lists/*
 
 # Make Intel compilers (icx, icpx) available in PATH
 ENV PATH="/opt/intel/oneapi/compiler/latest/bin:${PATH}"
-ENV LD_LIBRARY_PATH="/opt/intel/oneapi/compiler/latest/lib"
+
+# Intel MKL environment variables
+ENV MKLROOT="/opt/intel/oneapi/mkl/latest"
+ENV CPATH="${MKLROOT}/include"
+ENV LIBRARY_PATH="${MKLROOT}/lib"
+ENV LD_LIBRARY_PATH="/opt/intel/oneapi/compiler/latest/lib:${MKLROOT}/lib"
+ENV CMAKE_PREFIX_PATH="${MKLROOT}"
 
 # Python 3 (installed AFTER oneAPI to avoid conflicts)
 RUN apt-get update && apt-get install -y \
