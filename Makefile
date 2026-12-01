@@ -2,9 +2,9 @@ BUILD_DIR := build
 OPERATION := $(word 2,$(MAKECMDGOALS))
 
 GCC_FLAGS := -O3 -march=native -fopenmp -ffast-math -funroll-loops -falign-loops=32 -falign-functions=64
-ICX_FLAGS := -O3 -march=native -qopenmp -ffast-math -funroll-loops -falign-loops=32 -falign-functions=64 -qmkl
+ICX_FLAGS := -O3 -march=native -qopenmp -ffast-math -funroll-loops -falign-loops=32 -falign-functions=64 -qmkl=sequential
 
-GCC_MKL_FLAGS := -lmkl_rt -lpthread -lm -ldl
+GCC_MKL_FLAGS := -lmkl_intel_lp64 -lmkl_sequential -lmkl_core -lpthread -lm -ldl
 
 up:
 	docker compose up -d

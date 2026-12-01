@@ -17,7 +17,8 @@ class SpmvBenchmark : public BenchmarkBase
             {"OpenMP",      spmv_omp},
             {"AVX2",        spmv_avx2},
             {"AVX512",      spmv_avx512},
-            {"Highway",     spmv_hwy}
+            {"Highway",     spmv_hwy},
+            {"MKL",         nullptr}
         };
 
         void evaluate(int nx, int ny, int nz, FILE *runs_csv) override;
@@ -27,5 +28,11 @@ class SpmvBenchmark : public BenchmarkBase
         const std::string &variant_name(int v) const override;
 
     public:
-        SpmvBenchmark(int ini, int fim, int inc, int K, const std::string &compiler);
+        SpmvBenchmark(
+            int ini,
+            int fim,
+            int inc,
+            int K,
+            const std::string &compiler
+        );
 };

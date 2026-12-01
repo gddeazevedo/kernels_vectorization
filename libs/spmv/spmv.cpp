@@ -83,6 +83,8 @@ void spmv_avx2(const BlockCSR &A, const double * __restrict__ x, double * __rest
 {
     int bs = A.bs;
 
+    const __m256i mask = _mm256_set_epi64x(0, -1, -1, -1);
+
     for (int i = 0; i < A.nb * bs; i++) {
         y[i] = 0.0;
     }
@@ -103,21 +105,21 @@ void spmv_avx2(const BlockCSR &A, const double * __restrict__ x, double * __rest
             const double *block = &A.bvals[(size_t)block_idx * bs * bs];
             const double *xcol  = &x[(size_t)block_col * bs];
 
-            __m256d vx = _mm256_loadu_pd(xcol);
-            
+            __m256d vx = _mm256_maskload_pd(xcol, mask);
+
             __m256d vb0 = _mm256_loadu_pd(block);
-            y0  = _mm256_fmadd_pd(vb0, vx, y0);
-            
+            y0 = _mm256_fmadd_pd(vb0, vx, y0);
+
             __m256d vb1 = _mm256_loadu_pd(&block[3]);
             y1 = _mm256_fmadd_pd(vb1, vx, y1);
-            
-            __m256d vb2  = _mm256_loadu_pd(&block[6]);
+
+            __m256d vb2 = _mm256_maskload_pd(&block[6], mask);
             y2 = _mm256_fmadd_pd(vb2, vx, y2);
         }
 
         yrow[0] = hadd_256(y0);
         yrow[1] = hadd_256(y1);
-        yrow[2] = hadd_256(y2);   
+        yrow[2] = hadd_256(y2);
     }
 }
 
@@ -205,5 +207,94 @@ void spmv_hwy(const BlockCSR &A, const double * __restrict__ x, double * __restr
         yrow[0] = hn::ReduceSum(d, y0);
         yrow[1] = hn::ReduceSum(d, y1);
         yrow[2] = hn::ReduceSum(d, y2);
+    }
+}
+
+sparse_matrix_t spmv_mkl_init(const BlockCSR &A, int expected_calls)
+{
+    sparse_matrix_t matrix = nullptr;
+
+    sparse_status_t status = mkl_sparse_d_create_bsr(
+        &matrix,
+        SPARSE_INDEX_BASE_ZERO,
+        SPARSE_LAYOUT_ROW_MAJOR,
+        A.nb,
+        A.nb,
+        A.bs,
+        A.brptr,
+        A.brptr + 1,
+        A.bcind,
+        A.bvals
+    );
+
+    if (status != SPARSE_STATUS_SUCCESS) {
+        throw std::runtime_error(
+            "MKL: failed to create BSR matrix."
+        );
+    }
+
+    struct matrix_descr descr = {
+        SPARSE_MATRIX_TYPE_GENERAL,
+        SPARSE_FILL_MODE_FULL,
+        SPARSE_DIAG_NON_UNIT
+    };
+
+    status = mkl_sparse_set_mv_hint(
+        matrix,
+        SPARSE_OPERATION_NON_TRANSPOSE,
+        descr,
+        expected_calls
+    );
+
+    if (status != SPARSE_STATUS_SUCCESS) {
+        mkl_sparse_destroy(matrix);
+
+        throw std::runtime_error(
+            "MKL: failed to set SpMV hint."
+        );
+    }
+
+    status = mkl_sparse_optimize(matrix);
+
+    if (status != SPARSE_STATUS_SUCCESS) {
+        mkl_sparse_destroy(matrix);
+
+        throw std::runtime_error(
+            "MKL: failed to optimize BSR matrix."
+        );
+    }
+
+    return matrix;
+}
+
+void spmv_mkl(sparse_matrix_t A, const double * __restrict__ x, double * __restrict__ y)
+{
+    struct matrix_descr descr = {
+        SPARSE_MATRIX_TYPE_GENERAL,
+        SPARSE_FILL_MODE_FULL,
+        SPARSE_DIAG_NON_UNIT
+    };
+
+    sparse_status_t status = mkl_sparse_d_mv(
+        SPARSE_OPERATION_NON_TRANSPOSE,
+        1.0,
+        A,
+        descr,
+        x,
+        0.0,
+        y
+    );
+
+    if (status != SPARSE_STATUS_SUCCESS) {
+        throw std::runtime_error(
+            "MKL: SpMV execution failed."
+        );
+    }
+}
+
+void spmv_mkl_destroy(sparse_matrix_t A)
+{
+    if (A != nullptr) {
+        mkl_sparse_destroy(A);
     }
 }
