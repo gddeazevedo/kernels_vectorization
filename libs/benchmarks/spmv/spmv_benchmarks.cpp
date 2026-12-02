@@ -65,7 +65,8 @@ void SpmvBenchmark::evaluate(int nx, int ny, int nz, FILE *runs_csv)
         const BlockCSR &,
         const double *x,
         double *y
-    ) {
+    )
+    {
         spmv_mkl(mkl_matrix, x, y);
     };
 
