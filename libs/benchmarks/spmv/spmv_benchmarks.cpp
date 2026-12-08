@@ -44,15 +44,7 @@ void SpmvBenchmark::evaluate(int nx, int ny, int nz, FILE *runs_csv)
 
     BlockCSR A = BlockCSR::generate_blocked27_3x3(nx, ny, nz);
 
-    int k_inner = K / ROUNDS;
-
-    if (k_inner < 1) {
-        k_inner = 1;
-    }
-
-    int expected_calls = ROUNDS * (k_inner + 1) + 1;
-
-    sparse_matrix_t mkl_matrix = spmv_mkl_init(A, expected_calls);
+    sparse_matrix_t mkl_matrix = spmv_mkl_init(A);
 
     std::unique_ptr<
         std::remove_pointer<sparse_matrix_t>::type,

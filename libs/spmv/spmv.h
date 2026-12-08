@@ -31,7 +31,7 @@ void spmv_avx2(const BlockCSR &A, const double * __restrict__ x, double * __rest
 void spmv_avx512(const BlockCSR &A, const double * __restrict__ x, double * __restrict__ y);
 void spmv_hwy(const BlockCSR &A, const double * __restrict__ x, double * __restrict__ y);
 
-sparse_matrix_t spmv_mkl_init(const BlockCSR &A, int expected_calls);
+sparse_matrix_t spmv_mkl_init(const BlockCSR &A);
 
 void spmv_mkl(
     sparse_matrix_t A,
