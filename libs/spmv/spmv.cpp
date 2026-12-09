@@ -8,6 +8,7 @@ void spmv(const BlockCSR &A, const double * __restrict__ x, double * __restrict_
         y[i] = 0.0;
     }
 
+    #pragma omp parallel for
     for (int row = 0; row < A.nb; row++) {
         int row_start = A.brptr[row];
         int row_end   = A.brptr[row + 1];
@@ -35,6 +36,7 @@ void spmv_omp(const BlockCSR &A, const double * __restrict__ x, double * __restr
         y[i] = 0.0;
     }
 
+    #pragma omp parallel for
     for (int row = 0; row < A.nb; row++) {
         int row_start = A.brptr[row];
         int row_end   = A.brptr[row + 1];
@@ -88,6 +90,7 @@ void spmv_avx2(const BlockCSR &A, const double * __restrict__ x, double * __rest
         y[i] = 0.0;
     }
 
+    #pragma omp parallel for
     for (int row = 0; row < A.nb; row++) {
         int row_start = A.brptr[row];
         int row_end   = A.brptr[row + 1];
@@ -135,6 +138,7 @@ void spmv_avx512(const BlockCSR &A, const double * __restrict__ x, double * __re
     // [x0, x1, x2, x0, x1, x2, x0, x1]
     const __m512i perm_idx = _mm512_set_epi64(1, 0, 2, 1, 0, 2, 1, 0);
 
+    #pragma omp parallel for
     for (int row = 0; row < A.nb; row++) {
         int row_start = A.brptr[row];
         int row_end   = A.brptr[row + 1];
@@ -177,6 +181,7 @@ void spmv_hwy(const BlockCSR &A, const double * __restrict__ x, double * __restr
         y[i] = 0.0;
     }
 
+    #pragma omp parallel for
     for (int row = 0; row < A.nb; row++) {
         const int row_start = A.brptr[row];
         const int row_end   = A.brptr[row + 1];
