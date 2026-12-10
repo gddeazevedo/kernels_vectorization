@@ -33,9 +33,9 @@ int CLI::run()
 
 int CLI::run_spmv()
 {
-    constexpr int ini = 12;
-    constexpr int fim = 200;
-    constexpr int inc = 4;
+    constexpr int ini = 3;
+    constexpr int fim = 30;
+    constexpr int inc = 1;
     constexpr int K   = 100;
 
     SpmvBenchmark benchmark(ini, fim, inc, K, compiler);

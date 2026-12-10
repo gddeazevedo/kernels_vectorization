@@ -4,7 +4,7 @@
 
 int main(int argc, char **argv)
 {
-    const int num_threads = 4;
+    constexpr int num_threads = 4;
 
     omp_set_num_threads(num_threads);
     omp_set_dynamic(0);
