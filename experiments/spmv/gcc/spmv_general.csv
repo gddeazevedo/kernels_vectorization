@@ -1,7 +1,7 @@
 variante,speedup_geral_mean,speedup_geral_median
 Base,1.0000,1.0000
-OpenMP,0.9621,0.9607
-AVX2,1.2105,1.2090
-AVX512,1.2211,1.2200
-Highway,1.1718,1.1686
-MKL,1.0747,1.0728
+OpenMP,1.0107,1.0116
+AVX2,1.0318,1.0332
+AVX512,1.0326,1.0335
+Highway,1.0257,1.0266
+MKL,1.0298,1.0308
