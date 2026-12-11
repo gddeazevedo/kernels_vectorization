@@ -19,19 +19,6 @@ Cada operacao e medida em 5 variantes: `Base`, `OpenMP`, `AVX256`, `AVX512` e `H
 
 Todas as dependencias sao instaladas automaticamente via Docker.
 
-## Setup
-
-```bash
-make up      # sobe o container
-make bash    # acessa o shell do container
-```
-
-Para derrubar o container:
-
-```bash
-make down
-```
-
 ## Compilar e rodar benchmarks
 
 ### Com o `run.sh`
@@ -57,6 +44,13 @@ gráficos são instaladas em `plots/.docker-venv/` na primeira execução e atua
 se `plots/requirements.txt` mudar.
 
 ### Manualmente
+
+Na máquina host, a partir da raiz do repositório:
+
+```bash
+make up      # sobe o container
+make bash    # entra no container
+```
 
 Dentro do container, **a partir da raiz do repositorio** (os CSVs sao gravados em caminho
 relativo ao diretorio atual):
@@ -85,6 +79,9 @@ Para chamar o binario direto, sem passar pelo Makefile:
 
 O compilador e apenas um rotulo: define o subdiretorio em que os resultados sao gravados,
 nao a forma como o binario foi compilado.
+
+Quando terminar, use `exit` para sair do shell do container e `make down` na
+máquina host para derrubá-lo.
 
 ### Malhas e saidas
 
