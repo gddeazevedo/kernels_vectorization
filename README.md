@@ -34,6 +34,30 @@ make down
 
 ## Compilar e rodar benchmarks
 
+### Com o `run.sh`
+
+Na máquina host, a partir da raiz do repositório:
+
+```bash
+./run.sh --help
+./run.sh --compiler gcc --operation spmv --ini 12 --inc 4 --fim 20 --k 100 --r 20
+```
+
+Use `gcc` ou `icx` em `--compiler` e `spmv` ou `ilu0` em `--operation`.
+As opções `--ini`, `--inc` e `--fim` definem o lado inicial da malha, o passo
+e o limite final. `--k` define as iterações por variante e `--r` define as rodadas.
+
+O script compila e roda o benchmark em um container temporário. Se a execução
+terminar com sucesso, chama `plots/main.py` para gerar os gráficos. O container é
+removido ao sair e os CSVs e PNGs ficam em `experiments/`.
+Para cancelar no terminal, pressione `Ctrl+C` ou `Ctrl+D` com a linha vazia.
+
+Se a imagem Docker já existe, o script a reutiliza. As dependências Python dos
+gráficos são instaladas em `plots/.docker-venv/` na primeira execução e atualizadas
+se `plots/requirements.txt` mudar.
+
+### Manualmente
+
 Dentro do container, **a partir da raiz do repositorio** (os CSVs sao gravados em caminho
 relativo ao diretorio atual):
 

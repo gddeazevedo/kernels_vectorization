@@ -1,11 +1,12 @@
 #include <benchmark_base.h>
 
-BenchmarkBase::BenchmarkBase(int ini, int fim, int inc, int K, const std::string &compiler)
+BenchmarkBase::BenchmarkBase(int ini, int fim, int inc, int K, int R, const std::string &compiler)
 {
     this->ini = ini;
     this->fim = fim;
     this->inc = inc;
     this->K   = K;
+    this->R   = R;
     this->compiler = compiler;
 }
 
@@ -19,12 +20,12 @@ void BenchmarkBase::measure_interleaved(
 {
     int n_variants = variant_count();
 
-    int k_inner = K / ROUNDS;
+    int k_inner = K / R;
     if (k_inner < 1) {
         k_inner = 1;
     }
 
-    int n_samples = ROUNDS * k_inner;
+    int n_samples = R * k_inner;
 
     std::vector<std::vector<double>> samples(n_variants);
     for (int v = 0; v < n_variants; v++) {
@@ -36,7 +37,7 @@ void BenchmarkBase::measure_interleaved(
 
     std::mt19937 rng(SEED);
 
-    for (int r = 0; r < ROUNDS; r++) {
+    for (int r = 0; r < R; r++) {
         std::shuffle(order.begin(), order.end(), rng);
 
         for (int v : order) {
@@ -70,7 +71,7 @@ void BenchmarkBase::measure_interleaved(
 
 int BenchmarkBase::run()
 {
-    if (ini <= 0 || fim < ini || inc <= 0 || K <= 0) {
+    if (ini <= 0 || fim < ini || inc <= 0 || K <= 0 || R <= 0) {
         printf("Parâmetros inválidos.\n");
         return 1;
     }
@@ -97,7 +98,7 @@ int BenchmarkBase::run()
     printf("  Compilador : %s\n", compiler.c_str());
     printf("  Malhas     : %d → %d (passo %d)\n", ini, fim, inc);
     printf("  Iterações  : %d por variante\n", K);
-    printf("  Rodadas    : %d (ordem aleatorizada)\n", ROUNDS);
+    printf("  Rodadas    : %d (ordem aleatorizada)\n", R);
     printf("  Variantes  : %d\n", variant_count());
     print_separator('#', SUMMARY_WIDTH);
 

@@ -10,6 +10,7 @@ build/
 *.exe
 *.log
 .venv
+plots/.docker-venv/
 perf.data
 perf.data.old
 env

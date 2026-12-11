@@ -15,12 +15,12 @@ class BenchmarkBase
         int fim;
         int inc;
         int K;
+        int R;
         std::string compiler;
         std::vector<double> gs_mean;
         std::vector<double> gs_median;
         int gs_count = 0;
 
-        static constexpr int ROUNDS = 20;
         static constexpr unsigned int SEED = 12345u;
 
         void measure_interleaved(
@@ -38,7 +38,7 @@ class BenchmarkBase
         virtual const std::string &variant_name(int v) const = 0;
 
     public:
-        BenchmarkBase(int ini, int fim, int inc, int K, const std::string &compiler);
+        BenchmarkBase(int ini, int fim, int inc, int K, int R, const std::string &compiler);
         virtual ~BenchmarkBase() = default;
         int run();
 };

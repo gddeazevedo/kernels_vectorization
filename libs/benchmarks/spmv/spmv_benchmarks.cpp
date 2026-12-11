@@ -3,9 +3,9 @@
 #include <type_traits>
 
 SpmvBenchmark::SpmvBenchmark(
-    int ini, int fim, int inc, int K,
+    int ini, int fim, int inc, int K, int R,
     const std::string &compiler
-) : BenchmarkBase(ini, fim, inc, K, compiler) {}
+) : BenchmarkBase(ini, fim, inc, K, R, compiler) {}
 
 const char *SpmvBenchmark::benchmark_name() const
 {

@@ -4,7 +4,7 @@ CLI::CLI(int argc, char **argv) : argc(argc), argv(argv) {}
 
 void CLI::print_usage(const char *prog)
 {
-    printf("Uso: %s <operacao> <compilador>\n\n", prog);
+    printf("Uso: %s <operacao> <ini> <inc> <fim> <K> <R> <compilador>\n\n", prog);
     printf("Operacoes disponiveis:\n");
     printf("  spmv\n");
     printf("  ilu0\n");
@@ -12,13 +12,23 @@ void CLI::print_usage(const char *prog)
 
 int CLI::run()
 {
-    if (argc != 3) {
+    if (argc != EXPECTED_ARGC) {
         print_usage(argv[0]);
         return 1;
     }
 
     operation = argv[1];
-    compiler  = argv[2];
+    ini = std::atoi(argv[2]);
+    inc = std::atoi(argv[3]);
+    fim = std::atoi(argv[4]);
+    K   = std::atoi(argv[5]);
+    R   = std::atoi(argv[6]);
+    compiler = argv[7];
+
+    if (ini <= 0 || inc <= 0 || fim < ini || K <= 0 || R <= 0) {
+        print_usage(argv[0]);
+        return 1;
+    }
 
     if (operation == "spmv") {
         return run_spmv();
@@ -33,23 +43,12 @@ int CLI::run()
 
 int CLI::run_spmv()
 {
-    constexpr int ini = 3;
-    constexpr int fim = 30;
-    constexpr int inc = 1;
-    constexpr int K   = 100;
-
-    SpmvBenchmark benchmark(ini, fim, inc, K, compiler);
+    SpmvBenchmark benchmark(ini, fim, inc, K, R, compiler);
     return benchmark.run();
 }
 
 int CLI::run_ilu0()
 {
-    constexpr int ini = 20;
-    constexpr int fim = 160;
-    constexpr int inc = 20;
-
-    constexpr int K   = 100;
-
-    Ilu0Benchmark benchmark(ini, fim, inc, K, compiler);
+    Ilu0Benchmark benchmark(ini, fim, inc, K, R, compiler);
     return benchmark.run();
 }

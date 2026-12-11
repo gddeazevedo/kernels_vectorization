@@ -33,6 +33,7 @@ class SpmvBenchmark : public BenchmarkBase
             int fim,
             int inc,
             int K,
+            int R,
             const std::string &compiler
         );
 };

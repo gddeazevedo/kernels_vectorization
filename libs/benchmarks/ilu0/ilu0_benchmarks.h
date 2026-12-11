@@ -28,5 +28,5 @@ class Ilu0Benchmark : public BenchmarkBase
         const std::string &variant_name(int v) const override;
 
     public:
-        Ilu0Benchmark(int ini, int fim, int inc, int K, const std::string &compiler);
+        Ilu0Benchmark(int ini, int fim, int inc, int K, int R, const std::string &compiler);
 };

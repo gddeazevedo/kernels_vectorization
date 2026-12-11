@@ -1,8 +1,8 @@
 #include <ilu0_benchmarks.h>
 
 
-Ilu0Benchmark::Ilu0Benchmark(int ini, int fim, int inc, int K, const std::string &compiler)
-    : BenchmarkBase(ini, fim, inc, K, compiler) {}
+Ilu0Benchmark::Ilu0Benchmark(int ini, int fim, int inc, int K, int R, const std::string &compiler)
+    : BenchmarkBase(ini, fim, inc, K, R, compiler) {}
 
 const char *Ilu0Benchmark::benchmark_name() const
 {
