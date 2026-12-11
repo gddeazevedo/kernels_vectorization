@@ -243,7 +243,7 @@ sparse_matrix_t spmv_mkl_init(const BlockCSR &A)
 void spmv_mkl(sparse_matrix_t A, const double * __restrict__ x, double * __restrict__ y)
 {
     struct matrix_descr descr = {
-        SPARSE_MATRIX_TYPE_GENERAL, // deveria ser block?
+        SPARSE_MATRIX_TYPE_GENERAL,
         SPARSE_FILL_MODE_FULL,
         SPARSE_DIAG_NON_UNIT
     };
