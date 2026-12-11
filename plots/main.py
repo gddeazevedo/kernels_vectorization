@@ -96,13 +96,28 @@ def compiler_label(compiler):
     return COMPILER_LABELS.get(compiler, compiler.upper())
 
 
+def read_results(path):
+    try:
+        df = pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        df = pd.DataFrame()
+
+    if df.empty:
+        print(f"    Aviso: {path} está vazio ou sem resultados")
+        return None
+
+    return df
+
+
 def generate_per_compiler_plots(compiler_path, compiler, config, only_tempos=False):
     compiler_general_df = None
     suffix = f" ({compiler_label(compiler)})"
 
     runs_csv = os.path.join(compiler_path, config["runs_csv"])
     if os.path.isfile(runs_csv):
-        df_runs = pd.read_csv(runs_csv)
+        df_runs = read_results(runs_csv)
+        if df_runs is None:
+            return None
 
         if not only_tempos:
             for plot in config["plots"]:
@@ -134,7 +149,9 @@ def generate_per_compiler_plots(compiler_path, compiler, config, only_tempos=Fal
 
     general_csv = os.path.join(compiler_path, config["general_csv"])
     if os.path.isfile(general_csv):
-        compiler_general_df = pd.read_csv(general_csv)
+        compiler_general_df = read_results(general_csv)
+        if compiler_general_df is None:
+            return None
         gp = config["general_plot"]
         out = os.path.join(compiler_path, gp["filename"])
         plot_speedup_general(compiler_general_df, gp["metrics"], gp["labels"], gp["title"] + suffix, out)
