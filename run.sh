@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage()
 {
-    printf 'Uso: %s --compiler <gcc|icx> --operation <spmv|ilu0> --ini N --inc N --fim N --k N --r N\n' "$0"
+    printf 'Uso: %s --compiler <gcc|icx> --operation <spmv|ilu0> --ini N --inc N --fim N --k K --r R\n' "$0"
 }
 
 fail()
