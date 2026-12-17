@@ -137,6 +137,7 @@ void spmv_avx512(const BlockCSR &A, const double * __restrict__ x, double * __re
     // Índices de permutação para replicar os elementos de x
     // [x0, x1, x2, x0, x1, x2, x0, x1]
     const __m512i perm_idx = _mm512_set_epi64(1, 0, 2, 1, 0, 2, 1, 0);
+    const __m256i mask     = _mm256_set_epi64x(0, -1, -1, -1);
 
     #pragma omp parallel for
     for (int row = 0; row < A.nb; row++) {
@@ -155,7 +156,7 @@ void spmv_avx512(const BlockCSR &A, const double * __restrict__ x, double * __re
 
             __m512d vb = _mm512_loadu_pd(block);  // Carrega 8 elementos do bloco
 
-            __m256d vx_256 = _mm256_loadu_pd(xcol); // Carrega xcol em um vetor de 256 bits
+            __m256d vx_256 = _mm256_maskload_pd(xcol, mask);
 
             __m512d vx_512 = _mm512_broadcast_f64x4(vx_256); // Replica os elementos de xcol usando permutação
             vx_512 = _mm512_permutexvar_pd(perm_idx, vx_512);
